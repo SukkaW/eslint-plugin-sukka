@@ -2,7 +2,7 @@ import { createRule } from '@/utils/create-eslint-rule';
 import { AST_NODE_TYPES } from '@typescript-eslint/types';
 import type { TSESTree } from '@typescript-eslint/types';
 
-type MessageId = 'noop' | 'trueFn' | 'falseFn' | 'asyncNoop';
+type MessageId = 'noop' | 'trueFn' | 'falseFn' | 'nullFn' | 'asyncNoop';
 
 type SupportedFunction = TSESTree.FunctionDeclaration | TSESTree.FunctionExpression | TSESTree.ArrowFunctionExpression;
 
@@ -20,7 +20,7 @@ function getFunctionBodyKind(node: SupportedFunction): MessageId | null {
     return null;
   }
 
-  // Arrow with expression body: () => true, () => false, () => Promise.resolve()
+  // Arrow with expression body: () => true, () => false, () => null, () => Promise.resolve()
   if (node.body.type !== AST_NODE_TYPES.BlockStatement) {
     return getReturnedExpressionKind(node.body);
   }
@@ -41,6 +41,7 @@ function getReturnedExpressionKind(node: TSESTree.Expression): MessageId | null 
   if (node.type === AST_NODE_TYPES.Literal) {
     if (node.value === true) return 'trueFn';
     if (node.value === false) return 'falseFn';
+    if (node.value === null && node.raw === 'null') return 'nullFn';
     return null;
   }
 
@@ -76,6 +77,7 @@ export default createRule({
       noop: 'Do not use empty functions. Use `noop` from `foxts/noop` or `foxact/noop` instead.',
       trueFn: 'Do not use trivial functions that only return `true`. Use `trueFn` from `foxts/noop` instead.',
       falseFn: 'Do not use trivial functions that only return `false`. Use `falseFn` from `foxts/noop` instead.',
+      nullFn: 'Do not use trivial functions that only return `null`. Use `nullFn` from `foxts/noop` instead.',
       asyncNoop: 'Do not use empty async or resolved-promise functions. Use `asyncNoop` from `foxts/noop` instead.'
     },
     schema: []

@@ -6,11 +6,12 @@ runTest({
   module: mod,
   valid: [
     dedent`
-      import { noop, trueFn, falseFn, asyncNoop } from 'foxts/noop';
+      import { noop, trueFn, falseFn, nullFn, asyncNoop } from 'foxts/noop';
       const a = noop;
       const b = trueFn;
       const c = falseFn;
-      const d = asyncNoop;
+      const d = nullFn;
+      const e = asyncNoop;
     `,
     dedent`
       function handler() {
@@ -26,6 +27,8 @@ runTest({
       }
     `,
     'const magic = () => 42;',
+    'const str = () => \'null\';',
+    'const asyncNull = async () => null;',
     // Empty constructor should not be flagged
     dedent`
       class Foo {
@@ -80,6 +83,22 @@ runTest({
     {
       code: 'const no = function () { return false; }',
       errors: [{ messageId: 'falseFn' }]
+    },
+    {
+      code: 'const empty = () => null',
+      errors: [{ messageId: 'nullFn' }]
+    },
+    {
+      code: 'const empty = function () { return null; }',
+      errors: [{ messageId: 'nullFn' }]
+    },
+    {
+      code: 'function empty() { return null; }',
+      errors: [{ messageId: 'nullFn' }]
+    },
+    {
+      code: 'const empty = () => { return null; }',
+      errors: [{ messageId: 'nullFn' }]
     },
     {
       code: 'const later = () => Promise.resolve()',
